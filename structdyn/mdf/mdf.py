@@ -181,6 +181,7 @@ class MDF:
         n_modes=None,
         lumped=None,
         include_rotational_inertia=False,
+        lateral_only=None,
     ):
         """
         Creates an MDF system directly from a fem2d Structure object (linear or non-linear).
@@ -197,6 +198,8 @@ class MDF:
             Whether to use lumped mass formulation.
         include_rotational_inertia : bool, optional
             Whether to include rotational mass inertia when lumped=True. Defaults to False.
+        lateral_only : bool, optional
+            Whether to remove vertical and horizontal-axis rotational DOFs from the assembled mass matrix.
         """
         if hasattr(structure, "structure"):
             structure = structure.structure
@@ -206,11 +209,15 @@ class MDF:
         if hasattr(structure, "get_reduced_matrices"):
             import inspect
             sig = inspect.signature(structure.get_reduced_matrices)
-            if "lumped" in sig.parameters and lumped is not None:
-                K_ff, M_ff = structure.get_reduced_matrices(
-                    lumped=lumped,
-                    include_rotational_inertia=include_rotational_inertia,
-                )
+            if lumped is not None or include_rotational_inertia or lateral_only is not None:
+                kwargs_red = {}
+                if "lumped" in sig.parameters:
+                    kwargs_red["lumped"] = lumped
+                if "include_rotational_inertia" in sig.parameters:
+                    kwargs_red["include_rotational_inertia"] = include_rotational_inertia
+                if "lateral_only" in sig.parameters and lateral_only is not None:
+                    kwargs_red["lateral_only"] = lateral_only
+                K_ff, M_ff = structure.get_reduced_matrices(**kwargs_red)
             else:
                 K_ff, M_ff = structure.get_reduced_matrices()
         else:
@@ -240,6 +247,7 @@ class MDF:
         n_modes=None,
         lumped=None,
         include_rotational_inertia=False,
+        lateral_only=None,
     ):
         """
         Creates an MDF system directly from a fem3d Structure or SimpleFrame object.
@@ -256,6 +264,8 @@ class MDF:
             Whether to use lumped mass formulation.
         include_rotational_inertia : bool, optional
             Whether to include rotational mass inertia when lumped=True. Defaults to False.
+        lateral_only : bool, optional
+            Whether to remove vertical and horizontal-axis rotational DOFs from the assembled mass matrix.
         """
         if hasattr(structure, "structure"):
             structure = structure.structure
@@ -265,11 +275,15 @@ class MDF:
         if hasattr(structure, "get_reduced_matrices"):
             import inspect
             sig = inspect.signature(structure.get_reduced_matrices)
-            if "lumped" in sig.parameters and lumped is not None:
-                K_ff, M_ff = structure.get_reduced_matrices(
-                    lumped=lumped,
-                    include_rotational_inertia=include_rotational_inertia,
-                )
+            if lumped is not None or include_rotational_inertia or lateral_only is not None:
+                kwargs_red = {}
+                if "lumped" in sig.parameters:
+                    kwargs_red["lumped"] = lumped
+                if "include_rotational_inertia" in sig.parameters:
+                    kwargs_red["include_rotational_inertia"] = include_rotational_inertia
+                if "lateral_only" in sig.parameters and lateral_only is not None:
+                    kwargs_red["lateral_only"] = lateral_only
+                K_ff, M_ff = structure.get_reduced_matrices(**kwargs_red)
             else:
                 K_ff, M_ff = structure.get_reduced_matrices()
         else:
@@ -299,6 +313,7 @@ class MDF:
         n_modes=None,
         lumped=None,
         include_rotational_inertia=False,
+        lateral_only=None,
     ):
         """
         Creates an MDF system directly from either a fem2d or fem3d Structure or SimpleFrame.
@@ -311,11 +326,15 @@ class MDF:
         if hasattr(structure, "get_reduced_matrices"):
             import inspect
             sig = inspect.signature(structure.get_reduced_matrices)
-            if "lumped" in sig.parameters and lumped is not None:
-                K_ff, M_ff = structure.get_reduced_matrices(
-                    lumped=lumped,
-                    include_rotational_inertia=include_rotational_inertia,
-                )
+            if lumped is not None or include_rotational_inertia or lateral_only is not None:
+                kwargs_red = {}
+                if "lumped" in sig.parameters:
+                    kwargs_red["lumped"] = lumped
+                if "include_rotational_inertia" in sig.parameters:
+                    kwargs_red["include_rotational_inertia"] = include_rotational_inertia
+                if "lateral_only" in sig.parameters and lateral_only is not None:
+                    kwargs_red["lateral_only"] = lateral_only
+                K_ff, M_ff = structure.get_reduced_matrices(**kwargs_red)
             else:
                 K_ff, M_ff = structure.get_reduced_matrices()
         else:

@@ -9,6 +9,12 @@ All notable changes to `structdyn` are recorded in this file. The format follows
 ## [Unreleased]
 
 ### Added
+- `lateral_only` parameter on `MDF.from_fem2d`, `MDF.from_fem3d`, and `MDF.from_fem` (`struct_core/DIRECTIONAL_MASS_PLAN.md`,
+  M2, D5), forwarded to `structure.get_reduced_matrices` so vertical and horizontal-axis rotational DOFs are masked when
+  requested (and consistent mass is refused).
+- `tests/test_directional_mass.py`: closed-form modal and Response Spectrum Analysis verification (`x`, `y`, and vertical `z`)
+  for 3D and 2D cantilevers with unequal directional masses, 3D asymmetric rigid-diaphragm floor with an unrestrained
+  vertical nodal mass, and `lateral_only=True` forwarding and refusal.
 - **Rigid floor diaphragms (`fem3d/DIAPHRAGM_PLAN.md`, M2):** updated `MDF` (`from_fem`, `from_fem3d`) and
   `ResponseSpectrumAnalysis` to operate in reduced diaphragm coordinates via `fem3d`'s `reduce_matrix`, `reduce_vector`,
   `influence_vector`, and `expand_displacements` across modal analysis, ground-motion time-history, and response
