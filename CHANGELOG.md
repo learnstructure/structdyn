@@ -8,6 +8,9 @@ All notable changes to `structdyn` are recorded in this file. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Documentation (`README.md`, M6): documented `lateral_only` forwarding on `MDF.from_fem2d`, `MDF.from_fem3d`, and `MDF.from_fem`.
+
 ### Added
 - `lateral_only` parameter on `MDF.from_fem2d`, `MDF.from_fem3d`, and `MDF.from_fem` (`struct_core/DIRECTIONAL_MASS_PLAN.md`,
   M2, D5), forwarded to `structure.get_reduced_matrices` so vertical and horizontal-axis rotational DOFs are masked when

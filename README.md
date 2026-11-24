@@ -135,7 +135,7 @@ print(f"Period T1: {2 * 3.141592653589793 / mdf.modal.omega[0]:.3f} s")
 print(f"Max lateral displacement: {res['u1'].abs().max() * 1000:.2f} mm")
 ```
 
-For 3D space frames with 6 DOFs per node, use `MDF.from_fem3d(structure, zeta=0.05)` or the universal `MDF.from_fem(structure)`.
+For 3D space frames with 6 DOFs per node, use `MDF.from_fem3d(structure, zeta=0.05)` or the universal `MDF.from_fem(structure)`. Both constructors (and `MDF.from_fem2d`) also accept `lateral_only=True` to mask out-of-plane vertical and rocking DOFs (`UZ`, `RX`, `RY` in 3D; `UY`, `RZ` in 2D) on lumped mass matrices, refusing `lumped=False`.
 
 `MDF` also accepts sparse (`scipy.sparse`) stiffness and mass matrices, as fem3d produces them. Systems with up to `DENSE_DOF_LIMIT` (2000) DOFs are made dense. Larger ones stay sparse: modal and response spectrum analysis use `scipy.sparse.linalg.eigsh` (shift-invert at zero, `n_modes` required), and the damping matrix and time-history integration are refused.
 
