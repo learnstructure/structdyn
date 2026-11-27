@@ -9,6 +9,12 @@ All notable changes to `structdyn` are recorded in this file. The format follows
 ## [Unreleased]
 
 ### Changed
+- **Visible modal damping default (`ACCIDENTAL_TORSION_PLAN.md` M5, 27 November 2026):**
+  `ResponseSpectrumAnalysis.__init__` (`mdf/analytical_methods/response_spectrum_analysis.py`) exposes
+  `ji = 0.05` visibly as a parameter default and validates modal damping with shared
+  `validate_modal_damping(ji, params)` (reused by `fem2d`, `fem3d`, and `struct_agent`): never silently replaces
+  `ji` with `params.damping_ratio`, and raises `ValueError` when `ji=None` or when `params.damping_ratio`
+  conflicts with scalar `ji` (`tests/test_rsa.py`).
 - Documentation (`README.md`, M6): documented `lateral_only` forwarding on `MDF.from_fem2d`, `MDF.from_fem3d`, and `MDF.from_fem`.
 
 ### Added

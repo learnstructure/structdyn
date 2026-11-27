@@ -9,6 +9,32 @@ from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 import numpy as np
 
 
+def validate_modal_damping(
+    ji: Optional[Union[float, List[float], np.ndarray]],
+    params: Optional[Any],
+) -> Union[float, List[float], np.ndarray]:
+    """Validate modal damping ``ji`` and refuse any conflict with ``params.damping_ratio``.
+
+    Never replaces ``ji`` with ``params.damping_ratio``: the damping used is always ``ji``.
+    Raises ``ValueError`` if ``ji`` is ``None``, or if ``params`` is provided and its
+    ``damping_ratio`` differs from a scalar ``ji``.
+    """
+    if ji is None:
+        raise ValueError(
+            "Modal damping ratio 'ji' cannot be None (ASCE 7-22 §12.9.1.3; default is 0.05)."
+        )
+    if params is not None and not isinstance(ji, (list, tuple, np.ndarray)):
+        ji_val = float(ji)
+        param_damping = float(params.damping_ratio)
+        if not np.isclose(ji_val, param_damping, rtol=1e-9, atol=1e-12):
+            raise ValueError(
+                f"Conflicting modal damping values: ji={ji_val:g} differs from "
+                f"params.damping_ratio={param_damping:g} (ASCE 7-22 §12.9.1.3); "
+                f"pass ji=params.damping_ratio explicitly to use {param_damping:g}."
+            )
+    return ji
+
+
 class ResponseSpectrumAnalysis:
     """
     Performs Response Spectrum Analysis (RSA) for a given MDOF system.
@@ -24,7 +50,9 @@ class ResponseSpectrumAnalysis:
     mdf : MDF
         The multi-degree-of-freedom system object to be analyzed.
     ji : float or array-like, optional
-        Modal damping ratio(s) (e.g., 0.05 for 5%). Default is 0.05.
+        Modal damping ratio(s) (e.g., 0.05 for 5%). Default is 0.05. ``params.damping_ratio`` never
+        replaces ``ji``; pass ``ji=params.damping_ratio`` explicitly when ``params`` has non-default
+        damping (a conflict raises ``ValueError``).
     n_modes : int, optional
         Number of modes to consider in the analysis. If None, considers all DOFs.
     gm : GroundMotion or str, optional
@@ -62,7 +90,7 @@ class ResponseSpectrumAnalysis:
     def __init__(
         self,
         mdf: Any,
-        ji: Optional[Union[float, List[float], np.ndarray]] = None,
+        ji: Optional[Union[float, List[float], np.ndarray]] = 0.05,
         n_modes: Optional[int] = None,
         gm: Any = None,
         gm_component: Optional[str] = None,
@@ -108,8 +136,7 @@ class ResponseSpectrumAnalysis:
         else:
             self.n_modes = min(n_modes, mdf.ndof)
 
-        if ji is None:
-            ji = getattr(params, "damping_ratio", 0.05) if params is not None else 0.05
+        ji = validate_modal_damping(ji, params)
 
         if isinstance(ji, (list, tuple, np.ndarray)):
             self.ji = np.asarray(ji, dtype=float)

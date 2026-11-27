@@ -147,3 +147,33 @@ def test_cqc_matrix_matches_the_der_kiureghian_formula_and_is_computed_once():
             )
             assert rho[i, j] == pytest.approx(expected, rel=1e-12)
     assert rsa.compute_cqc_matrix() is rho
+
+
+def test_rsa_damping_visible_default_and_conflict_error():
+    import inspect
+    from struct_load import SeismicParameters
+
+    sig = inspect.signature(ResponseSpectrumAnalysis.__init__)
+    assert sig.parameters["ji"].default == 0.05
+
+    mdf = MDF.from_shear_building([10000, 10000], [1e6, 1e6])
+    with pytest.raises(ValueError, match="damping ratio"):
+        ResponseSpectrumAnalysis(mdf, ji=None, Sa=np.ones(2))
+
+    params_2pct = SeismicParameters(
+        sds=1.0, sd1=0.5, site_class="D", risk_category="II", system_type="steel_smf", damping_ratio=0.02
+    )
+    with pytest.raises(ValueError, match=r"ji=0\.05.*params\.damping_ratio=0\.02.*pass ji=params\.damping_ratio"):
+        ResponseSpectrumAnalysis(mdf, params=params_2pct)
+    with pytest.raises(ValueError, match=r"ji=0\.05.*params\.damping_ratio=0\.02.*pass ji=params\.damping_ratio"):
+        ResponseSpectrumAnalysis(mdf, ji=0.05, params=params_2pct)
+
+    rsa_2pct_params = ResponseSpectrumAnalysis(mdf, ji=params_2pct.damping_ratio, params=params_2pct)
+    assert np.allclose(rsa_2pct_params.ji, 0.02)
+
+    rsa_default = ResponseSpectrumAnalysis(mdf, Sa=np.ones(2))
+    assert np.allclose(rsa_default.ji, 0.05)
+
+    rsa_2pct = ResponseSpectrumAnalysis(mdf, ji=0.02, Sa=np.ones(2))
+    rsa_10pct = ResponseSpectrumAnalysis(mdf, ji=0.10, Sa=np.ones(2))
+    assert rsa_2pct.compute_cqc_matrix()[0, 1] != pytest.approx(rsa_10pct.compute_cqc_matrix()[0, 1])
