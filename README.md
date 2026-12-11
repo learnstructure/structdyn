@@ -66,6 +66,10 @@ If you want to install the very latest development version directly from the sou
 pip install git+https://github.com/learnstructure/structdyn.git
 ```
 
+The adapters to the Structural Engineering Ecosystem (`GroundMotion`'s conversion to `struct_core`, and the ASCE 7
+design spectrum of `ResponseSpectrumAnalysis`) also need `struct_core` and `struct_load`, which the `ecosystem` extra
+names. Install them from the ecosystem's repositories.
+
 ## Quick Example: Response Spectrum Analysis (MDF system)
 
 Here's an example of how to perform a Response Spectrum Analysis for a 5-story shear building, based on **Example 13.8.2 from Chopra, "Dynamics of Structures", 5th Ed**.

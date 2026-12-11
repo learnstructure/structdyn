@@ -40,6 +40,9 @@ Changelog = "https://github.com/learnstructure/structdyn/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 test = ["pytest"]
+# The adapters to the Structural Engineering Ecosystem (GroundMotion.to_core, the ASCE 7 design spectrum of the
+# response spectrum analysis)
+ecosystem = ["struct_core", "struct_load"]
 
 [tool.setuptools.packages.find]
-exclude = ["tests"]
+include = ["structdyn*"]

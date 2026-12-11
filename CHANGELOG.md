@@ -18,6 +18,10 @@ All notable changes to `structdyn` are recorded in this file. The format follows
 - Documentation (`README.md`, M6): documented `lateral_only` forwarding on `MDF.from_fem2d`, `MDF.from_fem3d`, and `MDF.from_fem`.
 
 ### Added
+- **`ecosystem` extra** (`struct_core`, `struct_load`), found by an AST scan of the package's imports
+  (`struct_agent/MCP_PLAN.md` §6, M5a; 10 December 2026): `GroundMotion`'s conversion to `struct_core` and the ASCE 7
+  design spectrum of `ResponseSpectrumAnalysis` import them. The core dependencies are unchanged, so `pip install
+  structdyn` from PyPI still works alone. No code changed.
 - `lateral_only` parameter on `MDF.from_fem2d`, `MDF.from_fem3d`, and `MDF.from_fem` (`struct_core/DIRECTIONAL_MASS_PLAN.md`,
   M2, D5), forwarded to `structure.get_reduced_matrices` so vertical and horizontal-axis rotational DOFs are masked when
   requested (and consistent mass is refused).
@@ -49,6 +53,10 @@ All notable changes to `structdyn` are recorded in this file. The format follows
 - **Breaking:** Newmark integration of linear SDF and MDF systems (`NewmarkBeta`, `NewmarkBetaMDF`, `get_newmark_parameters`, and `method="newmark_beta"`) defaults to constant average acceleration (`acc_type="average"`, unconditionally stable), as the nonlinear MDF solver already did. The former default was linear acceleration, which is stable only for dt / Tn <= 0.551. Pass `acc_type="linear"` to reproduce earlier results; the examples and tests that follow Chopra's linear acceleration examples now do.
 
 ### Fixed
+- **The wheel installed the repository's `examples` folder as a top-level package** (`examples`, `examples.mdf`,
+  `examples.sdf` in `site-packages`; found while building the MCP server's release folder, `struct_agent/MCP_PLAN.md`
+  §6, M5a; 10 December 2026). `[tool.setuptools.packages.find]` now includes `structdyn*` only. Regression test
+  `tests/test_packaging.py`.
 - `ModalAnalysis.modal_analysis` no longer hides a failed eigensolution. Where the mass matrix is not positive definite, or the stiffness matrix of the massless DOFs is singular (a mechanism among them), it used to add 1e-8 of the largest mass to every diagonal term and solve again; it now raises a `ValueError` that names the cause. Negative eigenvalues beyond round-off (1e-8 of the largest magnitude), which mean an unstable model, raise a `ValueError` with the value instead of being set to zero; round-off of a zero eigenvalue is still set to zero.
 - The nonlinear MDF Newmark solver computes the initial acceleration on the DOFs with mass only (the massless DOFs carry no inertia), instead of adding 1e-9 of the largest mass to the mass matrix.
 - `MDF.find_response_ground_motion` raises a `ValueError` for an unrecognized `direction` instead of exciting the X direction.
