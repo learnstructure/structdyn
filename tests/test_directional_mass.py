@@ -88,7 +88,7 @@ def test_structdyn_3d_cantilever_modal_and_rsa_all_three_directions():
     model = StructuralModel(
         dimension="3D",
         vertical_axis="Z",
-        units="kN, m",
+
         nodes=[
             Node(id="1", x=0.0, y=0.0, z=0.0),
             Node(
@@ -111,7 +111,8 @@ def test_structdyn_3d_cantilever_modal_and_rsa_all_three_directions():
         sections=[GeneralSection(id="S", material_id="M", A=A, I2=I2, I3=I3, J=J)],
         elements=[BeamElement(id="E1", start_node="1", end_node="2", section_id="S")],
     )
-    st = fem3d_from_core(Project(model=model, units="kN, m"))
+    st = fem3d_from_core(Project(model=model, units="kN, m"),
+        mass_source=MassSource(id="DIRECT", include_element_mass=False, include_added_mass=True))
     mdf = MDF.from_fem3d(st, lumped=True)
 
     lam_x1, lam_x2 = _solve_2x2_cantilever(E * I2, L, mx, Iry)
@@ -155,7 +156,7 @@ def test_structdyn_2d_cantilever_modal_and_rsa_x_and_vertical_y():
     model = StructuralModel(
         dimension="2D",
         vertical_axis="Y",
-        units="kN, m",
+
         nodes=[
             Node(id="1", x=0.0, y=0.0),
             Node(id="2", x=0.0, y=L, added_mass=NodalMass(ux=mx * 1000.0, uy=my * 1000.0, rz=Irz * 1000.0)),
@@ -165,7 +166,8 @@ def test_structdyn_2d_cantilever_modal_and_rsa_x_and_vertical_y():
         sections=[GeneralSection(id="S", material_id="M", A=A, I3=I3, I2=I3, J=2.0 * I3)],
         elements=[BeamElement(id="E1", start_node="1", end_node="2", section_id="S")],
     )
-    st = fem2d_from_core(Project(model=model, units="kN, m"))
+    st = fem2d_from_core(Project(model=model, units="kN, m"),
+        mass_source=MassSource(id="DIRECT", include_element_mass=False, include_added_mass=True))
     mdf = MDF.from_fem2d(st, lumped=True)
 
     lam_x1, lam_x2 = _solve_2x2_cantilever(E * I3, L, mx, Irz)
@@ -208,7 +210,7 @@ def test_structdyn_3d_diaphragm_eccentric_unequal_mass_and_vertical_mode():
     model = StructuralModel(
         dimension="3D",
         vertical_axis="Z",
-        units="kN, m",
+
         materials=[ElasticMaterial(id="M", E=E, nu=nu, rho=0.0)],
         nodes=[],
         supports=[],
@@ -234,7 +236,8 @@ def test_structdyn_3d_diaphragm_eccentric_unequal_mass_and_vertical_mode():
         model.sections.append(GeneralSection(id=sec_id, material_id="M", A=A, I2=I2, I3=I3, J=J))
         model.elements.append(BeamElement(id=f"C{idx}", start_node=idx, end_node=10 + idx, section_id=sec_id))
 
-    st = fem3d_from_core(Project(model=model, units="kN, m"))
+    st = fem3d_from_core(Project(model=model, units="kN, m"),
+        mass_source=MassSource(id="DIRECT", include_element_mass=False, include_added_mass=True))
     mdf = MDF.from_fem3d(st, lumped=True)
     assert mdf.ndof == 4
 
@@ -282,7 +285,7 @@ def test_structdyn_mdf_forwards_lateral_only_for_2d_and_3d():
     m3 = StructuralModel(
         dimension="3D",
         vertical_axis="Z",
-        units="kN, m",
+
         nodes=[
             Node(id="1", x=0.0, y=0.0, z=0.0),
             Node(id="2", x=4.0, y=0.0, z=0.0),
@@ -298,15 +301,16 @@ def test_structdyn_mdf_forwards_lateral_only_for_2d_and_3d():
             BeamElement(id="B1", start_node="3", end_node="4", section_id="S"),
         ],
     )
-    st3 = fem3d_from_core(Project(model=m3, units="kN, m"))
+    st3 = fem3d_from_core(Project(model=m3, units="kN, m"),
+        mass_source=MassSource(id="DIRECT", include_element_mass=True, include_added_mass=True))
     mdf3 = MDF.from_fem3d(st3, lumped=True, lateral_only=True)
     rsa3_z = ResponseSpectrumAnalysis(mdf3, ji=0.05, spectrum_curve=lambda t: 1.0, direction="z")
     assert float(np.sum(rsa3_z.effective_mass)) == 0.0
     assert float(np.sum(rsa3_z.mass_participation_ratio)) == 0.0
 
     # MassSource(lateral_only=True) propagated via MDF.from_fem without explicit argument
-    m3_ms = m3.model_copy(update={"mass_source": MassSource(id="MS", lateral_only=True, factors=[])})
-    st3_ms = fem3d_from_core(Project(model=m3_ms, units="kN, m"))
+    m3_ms = m3.model_copy(update={"mass_sources": [MassSource(id="MS", lateral_only=True, factors=[])]})
+    st3_ms = fem3d_from_core(Project(model=m3_ms, units="kN, m"), mass_source="MS")
     mdf3_ms = MDF.from_fem(st3_ms, lumped=True)
     rsa3_ms_z = ResponseSpectrumAnalysis(mdf3_ms, ji=0.05, spectrum_curve=lambda t: 1.0, direction="z")
     assert float(np.sum(rsa3_ms_z.effective_mass)) == 0.0
@@ -318,7 +322,7 @@ def test_structdyn_mdf_forwards_lateral_only_for_2d_and_3d():
     m2 = StructuralModel(
         dimension="2D",
         vertical_axis="Y",
-        units="kN, m",
+
         nodes=[
             Node(id="1", x=0.0, y=0.0),
             Node(id="2", x=4.0, y=0.0),
@@ -334,7 +338,8 @@ def test_structdyn_mdf_forwards_lateral_only_for_2d_and_3d():
             BeamElement(id="B1", start_node="3", end_node="4", section_id="S"),
         ],
     )
-    st2 = fem2d_from_core(Project(model=m2, units="kN, m"))
+    st2 = fem2d_from_core(Project(model=m2, units="kN, m"),
+        mass_source=MassSource(id="DIRECT", include_element_mass=True, include_added_mass=True))
     mdf2 = MDF.from_fem2d(st2, lumped=True, lateral_only=True)
     rsa2_y = ResponseSpectrumAnalysis(mdf2, ji=0.05, spectrum_curve=lambda t: 1.0, direction="y")
     assert float(np.sum(rsa2_y.effective_mass)) == 0.0

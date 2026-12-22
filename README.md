@@ -1,5 +1,9 @@
 # Structural Dynamics Library (`structdyn`)
 
+**Project schema 3.0.0**
+
+When using a core model, supply its project units and explicitly select the mass source before solving. This applies to `MDF.from_fem` and both dimensional variants. Earlier project files are refused without conversion.
+
 [![Tests](https://github.com/learnstructure/structdyn/actions/workflows/tests.yml/badge.svg)](https://github.com/learnstructure/structdyn/actions/workflows/tests.yml)
 [![PyPI version](https://img.shields.io/pypi/v/structdyn)](https://pypi.org/project/structdyn)
 [![Downloads](https://static.pepy.tech/badge/structdyn)](https://pepy.tech/project/structdyn)

@@ -8,6 +8,11 @@ All notable changes to `structdyn` are recorded in this file. The format follows
 
 ## [Unreleased]
 
+### Changed — D27 S1, 21 December 2026 (schema 3.0.0)
+
+- No code change. `MDF.from_fem` and its 2D and 3D variants need the project units and an explicit mass source of a
+  struct_core model, through the fem2d and fem3d adapters. The README says so.
+
 ### Changed
 - **Visible modal damping default (`ACCIDENTAL_TORSION_PLAN.md` M5, 27 November 2026):**
   `ResponseSpectrumAnalysis.__init__` (`mdf/analytical_methods/response_spectrum_analysis.py`) exposes
