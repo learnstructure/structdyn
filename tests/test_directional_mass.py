@@ -87,7 +87,7 @@ def test_structdyn_3d_cantilever_modal_and_rsa_all_three_directions():
 
     model = StructuralModel(
         dimension="3D",
-        vertical_axis="Z",
+        vertical_axis="z",
 
         nodes=[
             Node(id="1", x=0.0, y=0.0, z=0.0),
@@ -155,7 +155,7 @@ def test_structdyn_2d_cantilever_modal_and_rsa_x_and_vertical_y():
 
     model = StructuralModel(
         dimension="2D",
-        vertical_axis="Y",
+        vertical_axis="y",
 
         nodes=[
             Node(id="1", x=0.0, y=0.0),
@@ -209,14 +209,14 @@ def test_structdyn_3d_diaphragm_eccentric_unequal_mass_and_vertical_mode():
     ]
     model = StructuralModel(
         dimension="3D",
-        vertical_axis="Z",
+        vertical_axis="z",
 
         materials=[ElasticMaterial(id="M", E=E, nu=nu, rho=0.0)],
         nodes=[],
         supports=[],
         sections=[],
         elements=[],
-        diaphragms=[Diaphragm(id="D1", node_ids=[11, 12, 13, 14], axis="Z")],
+        diaphragms=[Diaphragm(id="D1", node_ids=[11, 12, 13, 14], axis="z")],
     )
     for idx, (x, y, I2, I3, J, mx, my, mz, Iz) in enumerate(col_specs, start=1):
         model.nodes.append(Node(id=idx, x=x, y=y, z=0.0))
@@ -284,7 +284,7 @@ def test_structdyn_mdf_forwards_lateral_only_for_2d_and_3d():
     # 3D portal frame with material density
     m3 = StructuralModel(
         dimension="3D",
-        vertical_axis="Z",
+        vertical_axis="z",
 
         nodes=[
             Node(id="1", x=0.0, y=0.0, z=0.0),
@@ -321,7 +321,7 @@ def test_structdyn_mdf_forwards_lateral_only_for_2d_and_3d():
     # 2D portal frame with material density
     m2 = StructuralModel(
         dimension="2D",
-        vertical_axis="Y",
+        vertical_axis="y",
 
         nodes=[
             Node(id="1", x=0.0, y=0.0),

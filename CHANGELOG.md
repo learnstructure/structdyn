@@ -8,6 +8,11 @@ All notable changes to `structdyn` are recorded in this file. The format follows
 
 ## [Unreleased]
 
+### Changed — D27 S3b, 22 December 2026 (generator outputs, design preferences, axis casing; schema stays 3.0.0)
+
+- Tests only: lower-case `vertical_axis` and `Diaphragm.axis` of the struct_core models in
+  `tests/test_directional_mass.py`.
+
 ### Changed — D27 S1, 21 December 2026 (schema 3.0.0)
 
 - No code change. `MDF.from_fem` and its 2D and 3D variants need the project units and an explicit mass source of a
