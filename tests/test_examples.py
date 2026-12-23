@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-OPTIONAL = ("fem2d", "struct_core", "struct_load")
+OPTIONAL = ("fem2d", "fem3d", "struct_core", "struct_load")
 
 
 def _readme_blocks():

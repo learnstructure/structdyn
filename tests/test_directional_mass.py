@@ -13,6 +13,10 @@ import math
 
 import numpy as np
 import pytest
+
+for _package in ("struct_core", "fem2d", "fem3d"):
+    pytest.importorskip(_package, reason=f"optional integration with {_package}")
+
 from struct_core import (
     BeamElement,
     Diaphragm,

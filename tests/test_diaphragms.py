@@ -4,6 +4,8 @@ import numpy as np
 import pytest
 from scipy.linalg import eigh
 
+pytest.importorskip("fem3d", reason="optional integration with fem3d")
+
 from fem3d import BeamElement, ElasticMaterial, Node, PointLoad, Section, Structure
 from structdyn.ground_motions import GroundMotion
 from structdyn.mdf import mdf as mdf_module

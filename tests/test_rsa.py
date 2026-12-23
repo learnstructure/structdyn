@@ -149,9 +149,8 @@ def test_cqc_matrix_matches_the_der_kiureghian_formula_and_is_computed_once():
     assert rsa.compute_cqc_matrix() is rho
 
 
-def test_rsa_damping_visible_default_and_conflict_error():
+def test_rsa_damping_visible_default():
     import inspect
-    from struct_load import SeismicParameters
 
     sig = inspect.signature(ResponseSpectrumAnalysis.__init__)
     assert sig.parameters["ji"].default == 0.05
@@ -160,7 +159,20 @@ def test_rsa_damping_visible_default_and_conflict_error():
     with pytest.raises(ValueError, match="damping ratio"):
         ResponseSpectrumAnalysis(mdf, ji=None, Sa=np.ones(2))
 
-    params_2pct = SeismicParameters(
+    rsa_default = ResponseSpectrumAnalysis(mdf, Sa=np.ones(2))
+    assert np.allclose(rsa_default.ji, 0.05)
+
+    rsa_2pct = ResponseSpectrumAnalysis(mdf, ji=0.02, Sa=np.ones(2))
+    rsa_10pct = ResponseSpectrumAnalysis(mdf, ji=0.10, Sa=np.ones(2))
+    assert rsa_2pct.compute_cqc_matrix()[0, 1] != pytest.approx(rsa_10pct.compute_cqc_matrix()[0, 1])
+
+
+def test_rsa_damping_conflict_with_seismic_parameters():
+    """A damping ratio that differs from the one of the seismic parameters is refused, not replaced."""
+    struct_load = pytest.importorskip("struct_load", reason="optional integration with struct_load")
+    mdf = MDF.from_shear_building([10000, 10000], [1e6, 1e6])
+
+    params_2pct = struct_load.SeismicParameters(
         sds=1.0, sd1=0.5, site_class="D", risk_category="II", system_type="steel_smf", damping_ratio=0.02
     )
     with pytest.raises(ValueError, match=r"ji=0\.05.*params\.damping_ratio=0\.02.*pass ji=params\.damping_ratio"):
@@ -170,10 +182,3 @@ def test_rsa_damping_visible_default_and_conflict_error():
 
     rsa_2pct_params = ResponseSpectrumAnalysis(mdf, ji=params_2pct.damping_ratio, params=params_2pct)
     assert np.allclose(rsa_2pct_params.ji, 0.02)
-
-    rsa_default = ResponseSpectrumAnalysis(mdf, Sa=np.ones(2))
-    assert np.allclose(rsa_default.ji, 0.05)
-
-    rsa_2pct = ResponseSpectrumAnalysis(mdf, ji=0.02, Sa=np.ones(2))
-    rsa_10pct = ResponseSpectrumAnalysis(mdf, ji=0.10, Sa=np.ones(2))
-    assert rsa_2pct.compute_cqc_matrix()[0, 1] != pytest.approx(rsa_10pct.compute_cqc_matrix()[0, 1])

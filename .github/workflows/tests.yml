@@ -36,7 +36,7 @@ jobs:
         run: pytest -v -rs tests
 
   integration:
-    name: Integration with fem2d, struct_core, and struct_load
+    name: Integration with fem2d, fem3d, struct_core, and struct_load
     runs-on: ubuntu-latest
     env:
       MPLBACKEND: Agg
@@ -53,10 +53,12 @@ jobs:
       - name: Install structdyn and the optional packages
         run: |
           python -m pip install --upgrade pip
-          python -m pip install ".[test]"
-          python -m pip install git+https://github.com/learnstructure/struct_core
-          python -m pip install git+https://github.com/learnstructure/struct_load
-          python -m pip install git+https://github.com/learnstructure/fem-2d
+          # One command, so that pip takes the packages that depend on each other from GitHub, not from PyPI
+          python -m pip install ".[test]" \
+            "struct_core @ git+https://github.com/learnstructure/struct_core" \
+            "struct_load @ git+https://github.com/learnstructure/struct_load" \
+            "fem2d @ git+https://github.com/learnstructure/fem-2d" \
+            "fem3d @ git+https://github.com/learnstructure/fem3d"
 
       - name: Run the full test suite without skips
         shell: bash
