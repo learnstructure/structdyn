@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "structdyn"
-version = "0.8.0"
+version = "0.8.1"
 description = "StructDyn: An open-source Python library for structural dynamics analysis."
 authors = [
     { name="Abinash Mandal", email="abinashmandal33486@gmail.com" }
@@ -39,7 +39,7 @@ Issues = "https://github.com/learnstructure/structdyn/issues"
 Changelog = "https://github.com/learnstructure/structdyn/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
-test = ["pytest"]
+test = ["pytest", "setuptools"]
 # The adapters to the Structural Engineering Ecosystem (GroundMotion.to_core, the ASCE 7 design spectrum of the
 # response spectrum analysis)
 ecosystem = ["struct_core", "struct_load"]

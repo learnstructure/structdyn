@@ -8,40 +8,21 @@ All notable changes to `structdyn` are recorded in this file. The format follows
 
 ## [Unreleased]
 
-### Changed — D27 S3b, 22 December 2026 (generator outputs, design preferences, axis casing; schema stays 3.0.0)
+## [0.8.1] - 2026-12-23
 
-- Tests only: lower-case `vertical_axis` and `Diaphragm.axis` of the struct_core models in
-  `tests/test_directional_mass.py`.
+**Read before upgrading.** This release changes numerical results of existing scripts:
 
-### Changed — D27 S1, 21 December 2026 (schema 3.0.0)
-
-- No code change. `MDF.from_fem` and its 2D and 3D variants need the project units and an explicit mass source of a
-  struct_core model, through the fem2d and fem3d adapters. The README says so.
-
-### Changed
-- **Visible modal damping default (`ACCIDENTAL_TORSION_PLAN.md` M5, 27 November 2026):**
-  `ResponseSpectrumAnalysis.__init__` (`mdf/analytical_methods/response_spectrum_analysis.py`) exposes
-  `ji = 0.05` visibly as a parameter default and validates modal damping with shared
-  `validate_modal_damping(ji, params)` (reused by `fem2d`, `fem3d`, and `struct_agent`): never silently replaces
-  `ji` with `params.damping_ratio`, and raises `ValueError` when `ji=None` or when `params.damping_ratio`
-  conflicts with scalar `ji` (`tests/test_rsa.py`).
-- Documentation (`README.md`, M6): documented `lateral_only` forwarding on `MDF.from_fem2d`, `MDF.from_fem3d`, and `MDF.from_fem`.
+- From PyPI 0.8.0 (or older): the default `scale_factor` of `GroundMotion` is 1.0 instead of 9.81. Pass
+  `scale_factor=9.81` to analyse a record in g with units of m/s². This change was already in the GitHub release
+  v0.8.0; see its entry below.
+- From any 0.8.0: Newmark integration of linear systems uses average acceleration by default (it was linear
+  acceleration), and `Bilinear` has the documented post-yield stiffness.
 
 ### Added
-- **`ecosystem` extra** (`struct_core`, `struct_load`), found by an AST scan of the package's imports
-  (`struct_agent/MCP_PLAN.md` §6, M5a; 10 December 2026): `GroundMotion`'s conversion to `struct_core` and the ASCE 7
-  design spectrum of `ResponseSpectrumAnalysis` import them. The core dependencies are unchanged, so `pip install
-  structdyn` from PyPI still works alone. No code changed.
-- `lateral_only` parameter on `MDF.from_fem2d`, `MDF.from_fem3d`, and `MDF.from_fem` (`struct_core/DIRECTIONAL_MASS_PLAN.md`,
-  M2, D5), forwarded to `structure.get_reduced_matrices` so vertical and horizontal-axis rotational DOFs are masked when
-  requested (and consistent mass is refused).
-- `tests/test_directional_mass.py`: closed-form modal and Response Spectrum Analysis verification (`x`, `y`, and vertical `z`)
-  for 3D and 2D cantilevers with unequal directional masses, 3D asymmetric rigid-diaphragm floor with an unrestrained
-  vertical nodal mass, and `lateral_only=True` forwarding and refusal.
-- **Rigid floor diaphragms (`fem3d/DIAPHRAGM_PLAN.md`, M2):** updated `MDF` (`from_fem`, `from_fem3d`) and
-  `ResponseSpectrumAnalysis` to operate in reduced diaphragm coordinates via `fem3d`'s `reduce_matrix`, `reduce_vector`,
-  `influence_vector`, and `expand_displacements` across modal analysis, ground-motion time-history, and response
-  spectrum combinations (CQC/SRSS/ABS). Tests: `tests/test_diaphragms.py`.
+- Rigid floor diaphragms: `MDF.from_fem`, `MDF.from_fem3d`, and `ResponseSpectrumAnalysis` work in the reduced
+  coordinates of a `fem3d` model with diaphragms, in modal, response spectrum, and response history analysis.
+- `lateral_only` parameter of `MDF.from_fem2d`, `MDF.from_fem3d`, and `MDF.from_fem`: removes the mass of the vertical
+  and rocking degrees of freedom. It needs a lumped mass matrix; a consistent one is refused.
 - Sparse systems: `MDF` accepts `scipy.sparse` K and M. Up to `DENSE_DOF_LIMIT` (2000) DOFs they are made
   dense, so every method works as before. Larger sparse systems stay sparse (`MDF.is_sparse`):
   `ModalAnalysis.modal_analysis` uses `scipy.sparse.linalg.eigsh` in shift-invert mode at sigma = 0 with a
@@ -51,27 +32,38 @@ All notable changes to `structdyn` are recorded in this file. The format follows
   matrix (`set_modal_damping`) and time-history integration refuse sparse systems with a clear message. Tests:
   `tests/test_sparse_modal.py` (closed-form chain frequencies on both sides of the limit; agreement with the
   dense path with massless DOFs; the errors).
+- `ecosystem` extra, which names the optional packages `struct_core` and `struct_load`. The core dependencies are
+  unchanged.
+- Closed-form tests of modal and response spectrum analysis with different masses in each direction.
 - Continuous integration: the test suite runs on Linux, Windows, and macOS with Python 3.11–3.13 for every push to `main` and every pull request.
 - This changelog, a support and governance section in `CONTRIBUTING.md`, and project links in `pyproject.toml`.
 - `paper/verification/`: scripts that check `structdyn` against closed-form solutions, exact ODE solutions, textbook results, and OpenSeesPy (linear and nonlinear SDF and MDF response histories), with the results table and figure.
 - `tests/test_examples.py`: every Python example of the README and of `examples/` runs in CI; examples that import `fem2d` or `struct_load` run in the integration job, which now also installs `fem2d`.
+- `structdyn.loads` in the API documentation.
 
 ### Changed
-- The workflow that builds the JOSS paper draft moved to `.github/workflows/`, where GitHub runs it, and runs only when the paper changes.
-- `GroundMotion.to_core` and response spectrum analysis with `params` raise an `ImportError` that names the missing optional package (`struct_core` or `struct_load`) and how to install it.
-- The tests of these two integrations are skipped when the optional packages are not installed; a separate CI job installs them from GitHub and runs the full suite.
 - **Breaking:** Newmark integration of linear SDF and MDF systems (`NewmarkBeta`, `NewmarkBetaMDF`, `get_newmark_parameters`, and `method="newmark_beta"`) defaults to constant average acceleration (`acc_type="average"`, unconditionally stable), as the nonlinear MDF solver already did. The former default was linear acceleration, which is stable only for dt / Tn <= 0.551. Pass `acc_type="linear"` to reproduce earlier results; the examples and tests that follow Chopra's linear acceleration examples now do.
+- `ResponseSpectrumAnalysis` shows its default modal damping, `ji=0.05`, in its signature. A damping ratio that
+  conflicts with `params.damping_ratio`, or `ji=None`, raises a `ValueError`; `ji` was replaced silently before.
+- `GroundMotion.to_core` and response spectrum analysis with `params` raise an `ImportError` that names the missing optional package (`struct_core` or `struct_load`) and how to install it.
+- A frame model built from a `struct_core` project needs schema 3.0.0 of `struct_core`, with the project units and an
+  explicit mass source. The code of `structdyn` did not change.
+- The README states the purpose, the users, the optional packages, and the support channels, and its links work outside
+  the repository.
+- `examples/mdf/hw4.py` is now `examples/mdf/eg_rsa_design_spectrum.py`.
+- The workflow that builds the JOSS paper draft moved to `.github/workflows/`, where GitHub runs it, and runs only when the paper changes.
 
 ### Fixed
-- **The wheel installed the repository's `examples` folder as a top-level package** (`examples`, `examples.mdf`,
-  `examples.sdf` in `site-packages`; found while building the MCP server's release folder, `struct_agent/MCP_PLAN.md`
-  §6, M5a; 10 December 2026). `[tool.setuptools.packages.find]` now includes `structdyn*` only. Regression test
-  `tests/test_packaging.py`.
+- The tests ran only where all optional packages were installed. Tests that need `fem2d`, `fem3d`, `struct_core`, or
+  `struct_load` are now skipped when the package is missing, `setuptools` is a test dependency, and a separate
+  integration job installs the optional packages together from GitHub and fails if a test is skipped.
+- The wheel installed the repository's `examples` folder as a top-level package; it now holds `structdyn` only.
 - `ModalAnalysis.modal_analysis` no longer hides a failed eigensolution. Where the mass matrix is not positive definite, or the stiffness matrix of the massless DOFs is singular (a mechanism among them), it used to add 1e-8 of the largest mass to every diagonal term and solve again; it now raises a `ValueError` that names the cause. Negative eigenvalues beyond round-off (1e-8 of the largest magnitude), which mean an unstable model, raise a `ValueError` with the value instead of being set to zero; round-off of a zero eigenvalue is still set to zero.
 - The nonlinear MDF Newmark solver computes the initial acceleration on the DOFs with mass only (the massless DOFs carry no inertia), instead of adding 1e-9 of the largest mass to the mass matrix.
 - `MDF.find_response_ground_motion` raises a `ValueError` for an unrecognized `direction` instead of exciting the X direction.
 - `Bilinear`: the post-yield stiffness is now `alpha * k0`, as documented. The kinematic hardening modulus was set to `alpha * k0`, which gave a post-yield stiffness of `alpha / (1 + alpha) * k0` (0.0476 `k0` instead of 0.05 `k0` for `alpha = 0.05`). Nonlinear responses computed with `Bilinear` and `alpha > 0` change; the top-floor displacement of Chopra's Example 16.4 at 2.0 s changes from 3.9986 cm to 4.0374 cm, against 4.0387 cm in the book, which the test now checks. Found by comparing with OpenSees `Steel01`. `alpha` outside `0 <= alpha < 1` now raises a `ValueError`.
 - Documentation and examples brought in line with 0.8.0. The README examples and `docs/source/index.rst` built ground motions without `scale_factor`, so after the 0.8.0 default change they analysed records in g: the README printed a base shear of 29.7 kN for Example 13.8.2 instead of 291.2 kN. The same applied to `eg_el_centro.py`, `eg_res_spec_el_centro.py`, `eg_ground_motion.py`, `eg_rsa.py`, and `eg_viz.py`. The README also used the removed `sds`, `sd1`, and `tl` arguments of `ResponseSpectrumAnalysis`, the central difference method for a `fem2d` frame (not implemented), and `LoadHistory` without importing it; its `fem2d` example gave the mass density in kg/m³ (`rho=2400`) to a kN–m model, whose mass unit is the tonne, which made the frame 1,000 times too heavy. `eg_rsa.py` now runs without the optional `struct_load` and passes the required `system_type` when it is installed.
+- The verification README named linear acceleration as the default of `acc_type`; it is average acceleration.
 
 ## [0.8.0] - 2026-11-03
 
@@ -136,7 +128,8 @@ First release on PyPI; same code as 0.5.0 with updated citation metadata.
 - MDF systems: shear-building builder, modal analysis, free vibration, damping matrices from modal damping ratios, modal superposition, and central difference and Newmark time stepping.
 - Test suite reproducing worked examples of Chopra's *Dynamics of Structures*, and documentation on Read the Docs.
 
-[Unreleased]: https://github.com/learnstructure/structdyn/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/learnstructure/structdyn/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/learnstructure/structdyn/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/learnstructure/structdyn/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/learnstructure/structdyn/compare/v0.5.1...v0.7.4
 [0.5.1]: https://github.com/learnstructure/structdyn/compare/v0.5.0...v0.5.1
