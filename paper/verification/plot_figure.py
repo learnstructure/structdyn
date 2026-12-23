@@ -22,6 +22,11 @@ INK_2 = "#55554f"
 GRID = "#e4e4e0"
 
 
+def subcaption(ax, text):
+    """Panel caption below the axes, centred under the x-axis label."""
+    ax.text(0.5, -0.27, text, transform=ax.transAxes, ha="center", va="top", color=INK, fontsize=8.5)
+
+
 def style(ax):
     ax.grid(True, color=GRID, linewidth=0.6)
     ax.set_axisbelow(True)
@@ -40,7 +45,7 @@ def main() -> None:
 
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.titlesize": 8.5,
                          "axes.labelsize": 8, "legend.fontsize": 7.5})
-    fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.5), constrained_layout=True)
+    fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.75), constrained_layout=True)
 
     # (a) Bilinear SDF: hysteresis loop
     ax = axes[0]
@@ -51,8 +56,7 @@ def main() -> None:
             label="OpenSeesPy")
     ax.set_xlabel("Displacement $u/u_y$")
     ax.set_ylabel("Spring force $f_s/f_y$")
-    ax.set_title("(a) Bilinear SDF system", loc="left")
-    ax.legend(frameon=False, loc="upper left", handlelength=1.6)
+    subcaption(ax, "(a) Hysteresis of the bilinear SDF system")
     style(ax)
 
     # (b) Bilinear shear building: roof displacement
@@ -63,9 +67,8 @@ def main() -> None:
             markerfacecolor="none", markeredgecolor=OPENSEES, markeredgewidth=0.7, label="OpenSeesPy")
     ax.set_xlabel("Time (s)")
     ax.set_ylabel("Roof displacement (cm)")
-    ax.set_title("(b) Bilinear 5-story building", loc="left")
+    subcaption(ax, "(b) Roof displacement of the building")
     ax.set_xlim(0, t[-1])
-    ax.legend(frameon=False, loc="lower right", handlelength=1.6)
     style(ax)
 
     # (c) Difference between the programs, relative to the peak response
@@ -80,9 +83,13 @@ def main() -> None:
     ax.set_xlim(0, t[-1])
     ax.set_xlabel("Time (s)")
     ax.set_ylabel("Difference / peak response")
-    ax.set_title("(c) structdyn − OpenSeesPy", loc="left")
+    subcaption(ax, "(c) Difference between the programs")
     ax.legend(frameon=False, loc="upper left", handlelength=2.2)
     style(ax)
+
+    # One legend for (a) and (b), which share the encoding of the two programs
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside upper left", ncol=2, frameon=False, handlelength=1.6)
 
     fig.savefig(OUT, dpi=300, facecolor="white")
     print(f"wrote {OUT}")
