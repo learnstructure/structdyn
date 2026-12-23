@@ -39,7 +39,7 @@ values: 0.02 % for Example 13.8.2 and 0.03 % for Example 16.4 (`results.md`). Th
 - springs as `zeroLength` elements with `-doRayleigh 1`, without which OpenSees ignores the stiffness-proportional
   part of the Rayleigh damping of these elements;
 - Rayleigh damping with the initial stiffness (`C = a0 M + a1 K0`), passed to `structdyn` as the matrix `C`;
-- the Newmark variant named explicitly in `structdyn` (`acc_type`), whose default is linear acceleration;
+- the Newmark variant named explicitly in `structdyn` (`acc_type`), whose default is average acceleration;
 - Newton–Raphson iteration to 1e-6 N on the residual force in `structdyn` and to 1e-12 m on the displacement
   increment in OpenSees.
 

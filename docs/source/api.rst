@@ -44,6 +44,14 @@ Visualization (SDF)
    :undoc-members:
    :show-inheritance:
 
+Load History
+------------
+
+.. automodule:: structdyn.loads
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 Ground Motion
 --------------
 

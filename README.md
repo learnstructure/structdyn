@@ -1,82 +1,56 @@
-# Structural Dynamics Library (`structdyn`)
-
-**Project schema 3.0.0**
-
-When using a core model, supply its project units and explicitly select the mass source before solving. This applies to `MDF.from_fem` and both dimensional variants. Earlier project files are refused without conversion.
+# StructDyn (`structdyn`)
 
 [![Tests](https://github.com/learnstructure/structdyn/actions/workflows/tests.yml/badge.svg)](https://github.com/learnstructure/structdyn/actions/workflows/tests.yml)
 [![PyPI version](https://img.shields.io/pypi/v/structdyn)](https://pypi.org/project/structdyn)
-[![Downloads](https://static.pepy.tech/badge/structdyn)](https://pepy.tech/project/structdyn)
-[![GitHub repo](https://img.shields.io/badge/GitHub-structdyn-blue?logo=github)](https://github.com/learnstructure/structdyn)
+[![Documentation Status](https://readthedocs.org/projects/structdyn/badge/?version=latest)](https://structdyn.readthedocs.io/en/latest/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-An open-source Python library for structural dynamics analysis
+`structdyn` is an open-source Python library for structural dynamics. It computes the response of
+single-degree-of-freedom (SDF) and multi-degree-of-freedom (MDF) systems to earthquakes and other dynamic loads.
 
-**structdyn** is a Python package for performing structural dynamics and earthquake engineering analysis of Single-Degree-of-Freedom (SDF) and Multi-Degree-of-Freedom (MDF) systems. It provides a suite of tools for analyzing both linear and non-linear behavior, making it a versatile library for students, faculties and researchers.
+**Why it exists.** Research on earthquake engineering often needs the dynamic response of small systems inside a
+Python program: response spectra, shear buildings, or frame models reduced to a mass and a stiffness matrix.
+`structdyn` solves these problems with a few lines of code and four common dependencies. The algorithms follow Chopra,
+*Dynamics of Structures* (5th edition), step by step, and the tests reproduce worked examples of the book. The results
+are also [verified](https://github.com/learnstructure/structdyn/tree/main/paper/verification) against closed-form
+solutions and OpenSeesPy.
 
-See the documentation here: [![Documentation Status](https://readthedocs.org/projects/structdyn/badge/?version=latest)](https://structdyn.readthedocs.io/en/latest/)
+**Who it is for.** Researchers and students of structural and earthquake engineering, and developers of Python tools
+that need dynamic analysis. It is not intended for large nonlinear finite element models; use OpenSees for those.
 
+Documentation: <https://structdyn.readthedocs.io/en/latest/>
 
 ## Features
 
-**Single-Degree-of-Freedom (SDF) Systems:**
-
-*   **Analytical Solutions:** Compute the response of SDF systems to harmonic loads.
-*   **Numerical Integration:** Solve the equation of motion using robust numerical methods, including Newmark-Beta and Central Difference.
-*   **Response Spectra:** Generate earthquake response spectra for displacement, velocity, and acceleration.
-
-**Multi-Degree-of-Freedom (MDF) Systems:**
-
-*   **Direct FEM Bridges:** Convert 2D (`fem2d`) and 3D (`fem3d`) structural models directly into MDF dynamic systems (`MDF.from_fem2d`, `MDF.from_fem3d`, `MDF.from_fem`) with automated mass and stiffness matrix condensation.
-*   **Multi-Directional Ground Motions:** Apply earthquake accelerations in primary translational directions ($X, Y, Z$) with automatic DOF influence vector mapping (`find_response_ground_motion(gm, direction="x")`).
-*   **Shear Building Models:** Quickly create MDF systems for typical shear buildings from floor masses and story stiffnesses.
-*   **Modal Analysis:** Compute natural frequencies, mode shapes, periods, and modal participation factors.
-*   **Response History Analysis:** Perform linear and non-linear time history analysis using direct integration (Central Difference, Newmark-Beta) or modal superposition.
-*   **Response Spectrum Analysis (RSA):** Estimate peak responses using modal combination methods (SRSS, CQC).
-*   **Dynamic Force Enveloping:** Extract peak dynamic internal member forces ($\pm P, \pm V, \pm M$) for downstream code design in `aci318`.
-
-**Visualization:**
-
-*   **Animated Responses:** Animate the dynamic response of both SDF and MDF systems to visualize structural behavior over time.
-*   **Mode Shapes:** Plot the mode shapes of MDF systems to understand their vibrational characteristics.
-
-**Non-Linear Analysis:**
-
-*   **Material Models:** A library of hysteretic material models, including elastic perfectly plastic, bilinear, Bouc-Wen & Ramberg-Osgood model.
-*   **Element Formulations:** Define non-linear behavior at the element level for MDF systems.
-*   **Robust Solvers:** Utilizes iterative Newton-Raphson schemes within the Newmark-Beta solver for accurate non-linear solutions.
-
-**Ground Motion Tools:**
-
-*   **Record Processing:** Easily load, process, and manipulate earthquake ground motion records.
-*   **Standard Formats:** Includes helper functions for common ground motion data, such as the El Centro record from Chopra's book.
-
+| Topic | Methods |
+| --- | --- |
+| SDF systems | Analytical response to harmonic loads; interpolation, central difference, and Newmark time stepping; elastic response spectra |
+| MDF systems | Shear buildings or any mass, stiffness, and damping matrices; modal analysis; modal superposition; central difference and Newmark time stepping |
+| Response spectrum analysis | Spectrum from a record, a function, or points; SRSS, CQC, and absolute-sum combination; mass participation |
+| Nonlinear analysis | Newton–Raphson iteration with elastic–perfectly plastic, bilinear, Bouc–Wen, Ramberg–Osgood, and Takeda models |
+| Ground motions | PEER `.AT2` and CSV files; five bundled records |
+| Plots | Mode shapes and animated responses |
 
 ## Installation
 
-The recommended way to install `structdyn` is from the Python Package Index (PyPI) using `pip`:
+`structdyn` needs Python 3.11 or later. NumPy, SciPy, pandas, and Matplotlib are installed with it.
 
 ```bash
 pip install structdyn
 ```
 
-This will install the latest stable, officially released version.
-
-**Developer Installation**
-
-If you want to install the very latest development version directly from the source, you can install it from the GitHub repository:
+For the development version:
 
 ```bash
 pip install git+https://github.com/learnstructure/structdyn.git
 ```
 
-The adapters to the Structural Engineering Ecosystem (`GroundMotion`'s conversion to `struct_core`, and the ASCE 7
-design spectrum of `ResponseSpectrumAnalysis`) also need `struct_core` and `struct_load`, which the `ecosystem` extra
-names. Install them from the ecosystem's repositories.
+Some functions work with other packages, which are optional. See [Companion packages](#companion-packages).
 
-## Quick Example: Response Spectrum Analysis (MDF system)
+## Quick example
 
-Here's an example of how to perform a Response Spectrum Analysis for a 5-story shear building, based on **Example 13.8.2 from Chopra, "Dynamics of Structures", 5th Ed**.
+Response spectrum analysis of a five-story shear building, Example 13.8.2 of Chopra, *Dynamics of Structures*, 5th
+edition:
 
 ```python
 import numpy as np
@@ -104,56 +78,7 @@ print(f"Combined base shear (SRSS): {combined_base_shear[0]:.2f} N")
 # Expected result from Chopra, Example 13.8.2: 291221.90 N
 ```
 
-## Direct FEM Dynamic Analysis (`fem2d` & `fem3d`)
-
-`structdyn` bridges directly with [`fem2d`](../fem2d/) and [`fem3d`](../fem3d/) finite element models via `MDF.from_fem2d`, `MDF.from_fem3d`, and the unified `MDF.from_fem` constructors. This allows complete 2D plane frames and 3D space frames to be analyzed under earthquake ground motions with consistent mass and stiffness matrices:
-
-```python
-from fem2d import SimpleFrame
-from structdyn import MDF, GroundMotion
-from structdyn.utils.helpers import elcentro_chopra
-
-# 1. Build a 2D portal frame in fem2d with mass density
-frame = SimpleFrame(units="kN, m")
-frame.add_node(1, 0, 0)
-frame.add_node(2, 6, 0)
-frame.add_node(3, 0, 3)
-frame.add_node(4, 6, 3)
-
-# Columns & Beam (E in kPa, A in m^2, I in m^4; rho in t/m^3, the mass unit of a kN-m model)
-frame.add_frame(1, 1, 3, E=2.5e7, A=0.16, I=0.002133, rho=2.4)
-frame.add_frame(2, 2, 4, E=2.5e7, A=0.16, I=0.002133, rho=2.4)
-frame.add_frame(3, 3, 4, E=2.5e7, A=0.12, I=0.001600, rho=2.4)
-
-frame.add_support(1, [True, True, True])
-frame.add_support(2, [True, True, True])
-
-# 2. Bridge directly into structdyn MDF system with 5% modal damping
-mdf = MDF.from_fem2d(frame.structure, zeta=0.05, n_modes=2)
-
-# 3. Load earthquake record (El Centro 1940); the record is in g, the analysis in m/s^2
-elc = elcentro_chopra()
-gm = GroundMotion.from_arrays(elc["acc (g)"], 0.02, scale_factor=9.81)
-
-# 4. Compute time-history response to horizontal ground motion
-res = mdf.find_response_ground_motion(gm, direction="x", method="newmark_beta")
-
-# Columns u1, u2, ... follow the free DOFs of the model; u1 is the horizontal displacement of node 3
-print(f"Period T1: {2 * 3.141592653589793 / mdf.modal.omega[0]:.3f} s")
-print(f"Max lateral displacement: {res['u1'].abs().max() * 1000:.2f} mm")
-```
-
-For 3D space frames with 6 DOFs per node, use `MDF.from_fem3d(structure, zeta=0.05)` or the universal `MDF.from_fem(structure)`. Both constructors (and `MDF.from_fem2d`) also accept `lateral_only=True` to mask out-of-plane vertical and rocking DOFs (`UZ`, `RX`, `RY` in 3D; `UY`, `RZ` in 2D) on lumped mass matrices, refusing `lumped=False`.
-
-`MDF` also accepts sparse (`scipy.sparse`) stiffness and mass matrices, as fem3d produces them. Systems with up to `DENSE_DOF_LIMIT` (2000) DOFs are made dense. Larger ones stay sparse: modal and response spectrum analysis use `scipy.sparse.linalg.eigsh` (shift-invert at zero, `n_modes` required), and the damping matrix and time-history integration are refused.
-
-## Ecosystem Integration
-
-`structdyn` forms the dynamic analysis engine of the [Structural Engineering Ecosystem](../README.md):
-
-* **`fem2d` & `fem3d`**: Direct condensation of structural stiffness $\mathbf{K}$ and mass $\mathbf{M}$ matrices.
-* **`struct_agent`**: Automated execution of time-history analysis (`run_time_history`) and dynamic results querying (`inspect_dynamic_results`).
-* **`aci318`**: Dynamic force envelope synthesis converts peak earthquake internal forces ($\pm P, \pm V, \pm M$) into design demand cases for reinforced concrete member proportioning and rebar detailing.
+## More examples
 
 <details>
 <summary>Click for more examples (SDF Systems, Ground Motion, etc.)</summary>
@@ -203,6 +128,10 @@ Records can also be loaded from files: `GroundMotion.from_at2(path)` reads a PEE
 > `sanFernando_pacoidaDam_1971` (RSN 77) are main-shock records. The `northridge_sylmar_1994` folder holds
 > **RSN 1690 "Northridge-05"**, a 1994-01-18 aftershock recorded at Sylmar County Hospital (PGA ≈ 0.09 g), not the
 > 1994-01-17 main shock (Sylmar Olive View, RSN 1086, PGA 0.6–0.8 g).
+>
+> These four sets are from the PEER NGA-West2 database (Ancheta et al., 2014, <https://doi.org/10.1193/070913EQS197M>,
+> <https://ngawest2.berkeley.edu>). Please credit PEER when you use them, and follow its terms of use. The fifth record,
+> `elcentro_chopra`, is the El Centro record tabulated in Appendix 6 of Chopra's book.
 
 ### Response Spectrum Generation (SDF)
 
@@ -298,17 +227,100 @@ print(f"Combined Base Shear (CQC): {float(cqc_vb[0]):.2f} N")
 
 
 
-## Validated Examples
+The [examples folder](https://github.com/learnstructure/structdyn/tree/main/examples) has more, including animations.
 
-For more detailed examples, including animations and advanced use cases, please see the `examples` directory in the repository.
+## Companion packages
 
-[**Browse the examples folder**](./examples)
+The functions below need packages by the same author. **Install them from GitHub:** most of them are not on PyPI, and
+the version of `fem2d` on PyPI is older than the one used here.
+
+| Function | Needs |
+| --- | --- |
+| `MDF.from_fem2d` | [`fem2d`](https://github.com/learnstructure/fem-2d), plane frames |
+| `MDF.from_fem3d` | [`fem3d`](https://github.com/learnstructure/fem3d), space frames |
+| `ResponseSpectrumAnalysis(..., params=...)`, the ASCE 7 design spectrum | [`struct_load`](https://github.com/learnstructure/struct_load) |
+| `GroundMotion.to_core`, conversion to the `struct_core` schema | [`struct_core`](https://github.com/learnstructure/struct_core) |
+
+```bash
+pip install structdyn \
+  "struct_core @ git+https://github.com/learnstructure/struct_core" \
+  "struct_load @ git+https://github.com/learnstructure/struct_load" \
+  "fem2d @ git+https://github.com/learnstructure/fem-2d" \
+  "fem3d @ git+https://github.com/learnstructure/fem3d"
+```
+
+### Dynamic analysis of a frame model
+
+`MDF.from_fem2d`, `MDF.from_fem3d`, and `MDF.from_fem` build an MDF system from the stiffness and mass matrices of a
+frame model:
+
+```python
+from fem2d import SimpleFrame
+from structdyn import MDF, GroundMotion
+from structdyn.utils.helpers import elcentro_chopra
+
+# 1. Build a 2D portal frame in fem2d with mass density
+frame = SimpleFrame(units="kN, m")
+frame.add_node(1, 0, 0)
+frame.add_node(2, 6, 0)
+frame.add_node(3, 0, 3)
+frame.add_node(4, 6, 3)
+
+# Columns & Beam (E in kPa, A in m^2, I in m^4; rho in t/m^3, the mass unit of a kN-m model)
+frame.add_frame(1, 1, 3, E=2.5e7, A=0.16, I=0.002133, rho=2.4)
+frame.add_frame(2, 2, 4, E=2.5e7, A=0.16, I=0.002133, rho=2.4)
+frame.add_frame(3, 3, 4, E=2.5e7, A=0.12, I=0.001600, rho=2.4)
+
+frame.add_support(1, [True, True, True])
+frame.add_support(2, [True, True, True])
+
+# 2. Bridge directly into structdyn MDF system with 5% modal damping
+mdf = MDF.from_fem2d(frame.structure, zeta=0.05, n_modes=2)
+
+# 3. Load earthquake record (El Centro 1940); the record is in g, the analysis in m/s^2
+elc = elcentro_chopra()
+gm = GroundMotion.from_arrays(elc["acc (g)"], 0.02, scale_factor=9.81)
+
+# 4. Compute time-history response to horizontal ground motion
+res = mdf.find_response_ground_motion(gm, direction="x", method="newmark_beta")
+
+# Columns u1, u2, ... follow the free DOFs of the model; u1 is the horizontal displacement of node 3
+print(f"Period T1: {2 * 3.141592653589793 / mdf.modal.omega[0]:.3f} s")
+print(f"Max lateral displacement: {res['u1'].abs().max() * 1000:.2f} mm")
+```
+
+For 3D space frames with 6 DOFs per node, use `MDF.from_fem3d(structure, zeta=0.05)` or the universal `MDF.from_fem(structure)`. Both constructors (and `MDF.from_fem2d`) also accept `lateral_only=True` to mask out-of-plane vertical and rocking DOFs (`UZ`, `RX`, `RY` in 3D; `UY`, `RZ` in 2D) on lumped mass matrices, refusing `lumped=False`.
+
+`MDF` also accepts sparse (`scipy.sparse`) stiffness and mass matrices, as fem3d produces them. Systems with up to `DENSE_DOF_LIMIT` (2000) DOFs are made dense. Larger ones stay sparse: modal and response spectrum analysis use `scipy.sparse.linalg.eigsh` (shift-invert at zero, `n_modes` required), and the damping matrix and time-history integration are refused.
+
+A frame model built from a `struct_core` project (schema 3.0.0) must state its units and its mass source before the
+analysis. Older project files are refused.
+
+[`struct_link`](https://github.com/learnstructure/struct_link) and [`struct_agent`](https://github.com/learnstructure/struct_agent) also call `structdyn`.
+
+## Running the tests
+
+From a copy of the repository:
+
+```bash
+pip install ".[test]"
+pytest tests
+```
+
+Tests that need a companion package are skipped when it is not installed.
+
+## Support and contributions
+
+- Questions: [GitHub Discussions](https://github.com/learnstructure/structdyn/discussions)
+- Bugs and feature requests: [GitHub Issues](https://github.com/learnstructure/structdyn/issues)
+- Contributions: see [CONTRIBUTING.md](https://github.com/learnstructure/structdyn/blob/main/CONTRIBUTING.md)
+- Changes in each release: [CHANGELOG.md](https://github.com/learnstructure/structdyn/blob/main/CHANGELOG.md)
 
 ## Citing `structdyn`
 
 If you use `structdyn` in your research or work, please cite it as follows:
 
-> Mandal, A. (2026). StructDyn: An open-source Python library for structural dynamics analysis (Version 0.8.0) [Computer software]. https://doi.org/10.5281/zenodo.18676816
+> Mandal, A. (2026). StructDyn: An open-source Python library for structural dynamics analysis (Version 0.8.1) [Computer software]. https://doi.org/10.5281/zenodo.18676816
 
 Here is the citation in BibTeX format: 
 
@@ -316,23 +328,10 @@ Here is the citation in BibTeX format:
 @software{Mandal_structdyn_2026,
   author = {Mandal, Abinash},
   title = {{StructDyn: An open-source Python library for structural dynamics analysis}},
-  version = {0.8.0},
+  version = {0.8.1},
   year = {2026},
   publisher = {Zenodo},
   doi = {10.5281/zenodo.18676816},
   url = {https://doi.org/10.5281/zenodo.18676816}
 }
 ```
-
-## Running Tests
-
-To run the tests, you will need to install `pytest`. You can then run the tests from the root directory of the project:
-
-```bash
-pip install pytest
-pytest
-```
-
-## Contributing
-
-Contributions are welcome! Please fork the repository, create a new branch for your feature or bug fix, and submit a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, how to get help, and how the project is maintained, and [CHANGELOG.md](CHANGELOG.md) for the changes in each release.

@@ -3,7 +3,7 @@ StructDyn documentation
 
 StructDyn: An open-source Python library for structural dynamics analysis.
 
-**structdyn** is a Python package for performing structural dynamics analysis of Single-Degree-of-Freedom (SDF) and Multi-Degree-of-Freedom (MDF) systems. It provides tools for analyzing both linear and non-linear behavior, making it a versatile library for researchers, students, and engineers.
+**structdyn** is a Python package for performing structural dynamics analysis of Single-Degree-of-Freedom (SDF) and Multi-Degree-of-Freedom (MDF) systems. It provides tools for analyzing both linear and non-linear behavior, for researchers, students, and engineers.
 
 Features
 --------
@@ -11,7 +11,7 @@ Features
 **Single-Degree-of-Freedom (SDF) Systems:**
 
 *   **Analytical Solutions:** Compute the response of SDF systems to harmonic loads.
-*   **Numerical Integration:** Solve the equation of motion using a variety of robust numerical methods, including Linear Interpolation,Newmark-Beta and Central Difference.
+*   **Numerical Integration:** Solve the equation of motion using interpolation, central difference, and Newmark's method.
 *   **Response Spectra:** Generate earthquake response spectra for displacement, velocity, and acceleration.
 
 **Multi-Degree-of-Freedom (MDF) Systems:**
@@ -19,13 +19,13 @@ Features
 *   **Shear Building Models:** Quickly create MDF systems for typical shear buildings.
 *   **Modal Analysis:** Compute natural frequencies, mode shapes, and modal participation factors.
 *   **Response History Analysis:** Perform linear and non-linear time history analysis using direct integration.
-*   **Response Spectrum Analysis (RSA):** Estimate peak responses using modal combination methods (SRSS).
+*   **Response Spectrum Analysis (RSA):** Estimate peak responses using the SRSS, CQC, and absolute-sum combination rules.
 
 **Non-Linear Analysis:**
 
-*   **Material Models:** A library of hysteretic material models, including Bilinear, and Bouc-Wen.
+*   **Material Models:** A library of hysteretic material models, including elastic–perfectly plastic, bilinear, Bouc–Wen, Ramberg–Osgood, and Takeda models.
 *   **Element Formulations:** Define non-linear behavior at the element level.
-*   **Robust Solvers:** Utilize iterative Newton-Raphson schemes within the Newmark-Beta solver for accurate non-linear solutions.
+*   **Nonlinear Solver:** Newton–Raphson iteration within Newmark's method.
 
 **Ground Motion Tools:**
 
@@ -46,7 +46,6 @@ Quick Example
 .. code-block:: python
 
    import numpy as np
-   import pandas as pd
    from structdyn.ground_motions.ground_motion import GroundMotion
    from structdyn.sdf.response_spectrum import ResponseSpectrum
    from structdyn.utils.helpers import elcentro_chopra

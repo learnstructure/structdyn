@@ -1,4 +1,4 @@
-# HW4 - Earthquake resistant design of structures
+# Response spectrum analysis of a 4-story shear building with spectral accelerations read from a design spectrum
 # units in kips, in, s
 
 import numpy as np
@@ -25,7 +25,7 @@ mdf.plot.mode_shape([1, 2])
 
 Sa = (
     np.array([1.17, 1.17, 0.950719, 0.861516]) * 386.1
-)  # spectral acceleartions taken from design spectrum
+)  # spectral accelerations taken from design spectrum
 Sd = Sa / omega**2  # spectral displacements
 
 rsa = ResponseSpectrumAnalysis(mdf, Sd=Sd)
