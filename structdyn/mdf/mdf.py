@@ -4,6 +4,7 @@ from .analytical_methods.modal_analysis import ModalAnalysis
 from structdyn.ground_motions import GroundMotion
 from structdyn.loads import LoadHistory
 from structdyn.mdf.mdf_helpers.visualization import ShearBuildingVisualizer
+from structdyn.utils.stiffness import FactorizedStiffness
 
 
 # Largest number of DOFs solved with dense matrices. Sparse K and M (from a finite element model, e.g. fem3d) with
@@ -93,6 +94,11 @@ class MDF:
                 f"{DENSE_DOF_LIMIT}) and is kept sparse. Use modal or response spectrum analysis, which take the "
                 f"modal damping ratios directly."
             )
+
+    def factorized_stiffness(self):
+        """The tested factorization of K. A finite element model has made it already and names a joint in its error."""
+        structure = getattr(self, "structure", None)
+        return FactorizedStiffness(self.K) if structure is None else structure.factorized_stiffness(self.K)
 
     def set_modal_damping(self, zeta, n_modes=None):
         """

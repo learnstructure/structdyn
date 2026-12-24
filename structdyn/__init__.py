@@ -34,6 +34,9 @@ from .utils.material_models import (
     Takeda,
 )
 
+# Stability of the stiffness matrix
+from .utils.stiffness import FactorizedStiffness, UnstableModelError, UnstableStiffnessError
+
 # Helper Functions
 from .utils.helpers import plot_displacement, elcentro_chopra
 
@@ -60,6 +63,10 @@ __all__ = [
     "BoucWen",
     "RambergOsgood",
     "Takeda",
+    # Stability of the stiffness matrix
+    "FactorizedStiffness",
+    "UnstableModelError",
+    "UnstableStiffnessError",
     # Helper Functions
     "plot_displacement",
     "elcentro_chopra",

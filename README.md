@@ -293,6 +293,11 @@ For 3D space frames with 6 DOFs per node, use `MDF.from_fem3d(structure, zeta=0.
 
 `MDF` also accepts sparse (`scipy.sparse`) stiffness and mass matrices, as fem3d produces them. Systems with up to `DENSE_DOF_LIMIT` (2000) DOFs are made dense. Larger ones stay sparse: modal and response spectrum analysis use `scipy.sparse.linalg.eigsh` (shift-invert at zero, `n_modes` required), and the damping matrix and time-history integration are refused.
 
+A finite element model that can move without resistance is refused with `UnstableModelError`. It names the joint and the
+direction, for example "joint J1 can move in uy without resistance". The test compares each pivot of a symmetric factorization
+(`FactorizedStiffness`) with its diagonal term; the limit is `PIVOT_RATIO_LIMIT` (1e-11). A stiffness matrix given directly to
+`MDF` as a dense array is not tested, and its modes with zero frequency stay.
+
 A frame model built from a `struct_core` project (schema 3.0.0) must state its units and its mass source before the
 analysis. Older project files are refused.
 

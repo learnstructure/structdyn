@@ -8,6 +8,17 @@ All notable changes to `structdyn` are recorded in this file. The format follows
 
 ## [Unreleased]
 
+### Changed — C40e (D26), 24 December 2026 (unstable models)
+
+- **A model that can move without resistance is refused** (`UnstableModelError`), also where no load acts in that direction. The stiffness matrix is
+  factorized symmetrically with pivots on the diagonal. The model is unstable where a pivot is at most `PIVOT_RATIO_LIMIT` = 1e-11 times its
+  diagonal term. This is the inverse of the diagonal decay ratio of Cook et al., *Concepts and Applications of Finite Element Analysis*, 4th ed.,
+  Eq. (9.4-1). Before, only an exactly singular matrix was refused, and round-off usually leaves a very small pivot.
+- Added: `utils/stiffness.py` with `FactorizedStiffness`, `UnstableStiffnessError` (the movement without resistance), `UnstableModelError` (the message with
+  `joint` and `direction`), and `MDF.factorized_stiffness()`. `fem2d` and `fem3d` use the same test.
+- The sparse eigensolution uses this factorization. A dense K given directly to `MDF` is no model: its modes with zero frequency stay.
+- Tests: `tests/test_stiffness.py`.
+
 ### Changed — C40b Part 0 (D26), 23 December 2026 (tests and examples only)
 
 - S_1 is stated wherever S_DS and S_D1 are, because `struct_core` and `struct_load` require it.

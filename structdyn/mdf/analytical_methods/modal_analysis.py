@@ -1,10 +1,11 @@
 from scipy.linalg import eigh
 import scipy.sparse as sp
-from scipy.sparse.linalg import LinearOperator, eigsh, splu
+from scipy.sparse.linalg import LinearOperator, eigsh
 import numpy as np
 import pandas as pd
 from structdyn.sdf.sdf import SDF
 from structdyn.sdf.analytical_methods.analytical_response import AnalyticalResponse
+from structdyn.utils.stiffness import UnstableStiffnessError
 
 
 class ModalAnalysis:
@@ -51,7 +52,7 @@ class ModalAnalysis:
 
         A sparse system (``mdf.is_sparse``, more than ``DENSE_DOF_LIMIT`` DOFs) is solved with
         ``scipy.sparse.linalg.eigsh`` in shift-invert mode at sigma = 0: the eigenvalues of K phi = lambda M phi
-        nearest zero, from a sparse LU factorization of K. DOFs without mass need no condensation in this mode: they
+        nearest zero, from the tested sparse factorization of K (``structdyn.utils.stiffness``). DOFs without mass need no condensation in this mode: they
         give infinite eigenvalues, which shift-invert maps to zero. ``n_modes`` is then required.
         """
         if getattr(self.mdf, "is_sparse", False):
@@ -161,13 +162,13 @@ class ModalAnalysis:
                 "Cannot perform modal analysis: mass matrix has no degrees of freedom with positive mass."
             )
         try:
-            lu = splu(K)
-        except RuntimeError as exc:  # SuperLU: "Factor is exactly singular"
+            factorized = self.mdf.factorized_stiffness()
+        except UnstableStiffnessError as exc:
             raise ValueError(
-                f"Cannot perform modal analysis: the stiffness matrix is singular ({exc}), so the shift-invert "
-                f"eigensolver cannot factor it. The model has a mechanism or an unrestrained rigid-body motion."
+                "Cannot perform modal analysis: the stiffness matrix is singular, so the shift-invert "
+                "eigensolver cannot factor it. The model has a mechanism or an unrestrained rigid-body motion."
             ) from exc
-        op_inv = LinearOperator((n, n), matvec=lu.solve, dtype=float)
+        op_inv = LinearOperator((n, n), matvec=factorized.solve, dtype=float)
         eigenvals, eigenvecs = eigsh(K, k=n_modes, M=M, sigma=0.0, which="LM", OPinv=op_inv)
         if not np.all(np.isfinite(eigenvals)):
             raise ValueError("Cannot perform modal analysis: the sparse eigensolver returned non-finite values.")
