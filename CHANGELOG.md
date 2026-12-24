@@ -8,6 +8,10 @@ All notable changes to `structdyn` are recorded in this file. The format follows
 
 ## [Unreleased]
 
+### Changed — C40b Part 0 (D26), 23 December 2026 (tests and examples only)
+
+- S_1 is stated wherever S_DS and S_D1 are, because `struct_core` and `struct_load` require it.
+
 ## [0.8.1] - 2026-12-23
 
 **Read before upgrading.** This release changes numerical results of existing scripts:

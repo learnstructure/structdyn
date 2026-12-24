@@ -76,7 +76,7 @@ def test_rsa_asce7_spectrum_parameters():
     sds = 1.0
     sd1 = 0.6
     tl = 8.0
-    params = SeismicParameters(sds=sds, sd1=sd1, tl=tl, site_class="D", risk_category="II", system_type="steel_smf", damping_ratio=0.05)
+    params = SeismicParameters(sds=sds, sd1=sd1, s1=0.4, tl=tl, site_class="D", risk_category="II", system_type="steel_smf", damping_ratio=0.05)
     rsa_asce7 = ResponseSpectrumAnalysis(
         mdf, params=params, scale_factor=9.80665
     )
@@ -173,7 +173,7 @@ def test_rsa_damping_conflict_with_seismic_parameters():
     mdf = MDF.from_shear_building([10000, 10000], [1e6, 1e6])
 
     params_2pct = struct_load.SeismicParameters(
-        sds=1.0, sd1=0.5, site_class="D", risk_category="II", system_type="steel_smf", damping_ratio=0.02
+        sds=1.0, sd1=0.5, s1=0.4, site_class="D", risk_category="II", system_type="steel_smf", damping_ratio=0.02
     )
     with pytest.raises(ValueError, match=r"ji=0\.05.*params\.damping_ratio=0\.02.*pass ji=params\.damping_ratio"):
         ResponseSpectrumAnalysis(mdf, params=params_2pct)

@@ -90,7 +90,7 @@ if importlib.util.find_spec("struct_load") is None:
 else:
     from struct_load.codes.asce7_seismic import SeismicParameters
 
-    params = SeismicParameters(sds=1.0, sd1=0.6, site_class="D", risk_category="II", tl=8.0, system_type="rc_smf")
+    params = SeismicParameters(sds=1.0, sd1=0.6, s1=0.4, site_class="D", risk_category="II", tl=8.0, system_type="rc_smf")
     rsa_asce = ResponseSpectrumAnalysis(mdf, ji=0.05, params=params, scale_factor=9.80665)
     vb_asce = rsa_asce.modal_base_shear()
     vb_cqc_asce = rsa_asce.combine_modal_responses(vb_asce, method="CQC")
